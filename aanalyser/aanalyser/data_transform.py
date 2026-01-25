@@ -1,9 +1,31 @@
+"""
+TODO We should enforce Income transactions to have negative spend and non-Income
+transactions to have non-negative spend.
+"""
+
 import calendar
 
 import pandas as pd
 
 from aanalyser.const import SPEND_GUIDELINE_PER_DAY
 from aanalyser.parser import AccountingData
+
+
+def _get_df_transactions_with_amount(
+    df_transactions: pd.DataFrame,
+) -> pd.DataFrame:
+    """
+    Add an "amount" column to the transactions DataFrame, using
+    "spend_corrected" if available, otherwise "spend".
+    """
+
+    df_transactions = df_transactions.copy()
+
+    df_transactions["amount"] = df_transactions["spend_corrected"].fillna(
+        df_transactions["spend"]
+    )
+
+    return df_transactions
 
 
 def get_df_income_spend_savings(data: AccountingData) -> pd.DataFrame:
@@ -16,31 +38,26 @@ def get_df_income_spend_savings(data: AccountingData) -> pd.DataFrame:
     - savings: Income minus spend (float).
     """
 
-    df_transactions = data.transactions.copy()
-
-    # Use spend_corrected if available, otherwise spend
-    df_transactions["amount"] = df_transactions["spend_corrected"].fillna(
-        df_transactions["spend"]
-    )
+    df_transactions = _get_df_transactions_with_amount(data.transactions)
 
     # Get income from transactions with category "Income"
-    income_transactions = df_transactions[
+    df_income_transactions = df_transactions[
         df_transactions["category"] == "Income"
     ]
 
-    total_income: float = income_transactions["amount"].sum()
+    total_income: float = df_income_transactions["amount"].sum()
 
     # To prevent -0.00 display
     if total_income != 0:
         # Negative as numbers are recorded as spend not income
         total_income = -total_income
 
-    # Get total spend (excluding income category)
-    spend_transactions = df_transactions[
+    # Get spend transactions (i.e. filtering Income category)
+    df_spend_transactions = df_transactions[
         df_transactions["category"] != "Income"
     ]
 
-    total_spend = spend_transactions["amount"].sum()
+    total_spend = df_spend_transactions["amount"].sum()
 
     savings = total_income - total_spend
 
@@ -73,15 +90,15 @@ def get_df_daily_spend(data: AccountingData) -> pd.DataFrame:
         periods=num_days,
     )
 
-    df_transactions = data.transactions.copy()
+    df_transactions = _get_df_transactions_with_amount(data.transactions)
 
-    # Use spend_corrected if available, otherwise spend
-    df_transactions["amount"] = df_transactions["spend_corrected"].fillna(
-        df_transactions["spend"]
-    )
+    # Get spend transactions (i.e. filtering Income category)
+    df_spend_transactions = df_transactions[
+        df_transactions["category"] != "Income"
+    ]
 
     # Group by day and sum spend
-    spend_per_day = df_transactions.groupby("day")["amount"].sum()
+    spend_per_day = df_spend_transactions.groupby("day")["amount"].sum()
     spend_per_day = spend_per_day.reset_index().rename(
         columns={"amount": "spend"}
     )
@@ -90,7 +107,7 @@ def get_df_daily_spend(data: AccountingData) -> pd.DataFrame:
     df_daily_spend = pd.DataFrame(
         {
             "date": dates,
-            # day key is needed as we use day in df_transactions
+            # day key is needed as we use day in df_spend_transactions
             # We use it to map to dates
             "day": range(1, num_days + 1),
         }
@@ -126,16 +143,16 @@ def get_df_spend_by_category(data: AccountingData) -> pd.DataFrame:
       represents (float).
     """
 
-    df_transactions = data.transactions.copy()
+    df_transactions = _get_df_transactions_with_amount(data.transactions)
 
-    # Use spend_corrected if available, otherwise spend
-    df_transactions["amount"] = df_transactions["spend_corrected"].fillna(
-        df_transactions["spend"]
-    )
+    # Get spend transactions (i.e. filtering Income category)
+    df_spend_transactions = df_transactions[
+        df_transactions["category"] != "Income"
+    ]
 
     # Group by category and sum spend
     df_spend_by_category = (
-        df_transactions.groupby("category")["amount"]
+        df_spend_transactions.groupby("category")["amount"]
         .sum()
         .reset_index()
         .sort_values("amount", ascending=False)

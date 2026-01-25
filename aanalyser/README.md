@@ -3,9 +3,7 @@
 A web app to visualise and analyse accounting data and history in .acsv
 files.
 
-<!-- TODO -->
-
-<!-- **Insert preview image here** -->
+![Preview](./preview.png)
 
 ## Table of Contents
 

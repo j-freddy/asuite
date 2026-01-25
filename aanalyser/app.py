@@ -38,7 +38,6 @@ class MonthView(Page):
         # TODO Add logo beside title
         st.title("AAnalyser")
 
-    @st.fragment
     def _render_configurator(self, acsv_files: list[Path]) -> str:
         file_names = [f.name for f in acsv_files]
 
@@ -256,14 +255,12 @@ class MonthView(Page):
                 # Render configurator
                 selected_file_name = self._render_configurator(acsv_files)
 
+            data = self._parse_selected_file(self.data_dir / selected_file_name)
+
             col_metadata, col_spend_summary = Page.col_split()
 
             with col_metadata:
                 # Render metadata
-                data = self._parse_selected_file(
-                    self.data_dir / selected_file_name
-                )
-
                 self._render_metadata(data, selected_file_name)
 
             with col_spend_summary:

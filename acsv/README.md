@@ -4,9 +4,7 @@ A desktop app to view and edit `.acsv` files.
 
 `.acsv` is a file format introduced by `ACSV.app` that extends CSV for accounting purposes.
 
-<!-- TODO -->
-
-<!-- **Insert preview image here** -->
+![Preview](./preview.png)
 
 ## Table of Contents
 
