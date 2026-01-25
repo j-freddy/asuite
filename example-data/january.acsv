@@ -1,0 +1,58 @@
+# Info
+year: 2026
+month: 1
+# Accounts
+account,currency,amount_before,amount_after
+Bank Debit Card,GBP,4125.40,3568.20
+Bank Credit Card,GBP,-220.30,-271.00
+Secondary Credit Card,GBP,-180.00,-1163.84
+Digital Wallet GBP,GBP,85.20,2955.55
+Digital Wallet USD,USD,,
+# Transactions
+day,description,spend,spend_corrected,account,additional_notes
+1,Note,0,,Bank Debit Card,"LLM generated"
+1,Account transfer,3000,0,Bank Debit Card,"Savings"
+1,Supermarket,27.55,,Bank Debit Card,""
+2,Games,22.70,,Bank Credit Card,""
+2,Public transport,9.15,,Bank Credit Card,""
+3,Education,52.40,,Bank Debit Card,""
+3,Cafe,4.80,,Bank Debit Card,""
+4,Accessories,113.20,,Secondary Credit Card,""
+4,Supermarket,38.60,,Secondary Credit Card,""
+5,Streaming service,15.75,,Bank Debit Card,""
+5,Restaurant,31.40,,Secondary Credit Card,""
+6,Public transport,2.00,,Bank Credit Card,""
+6,Takeaway,27.25,,Digital Wallet GBP,""
+8,Account transfer,-3100,0,Digital Wallet GBP,"From Bank Debit Card"
+8,Takeaway,23.10,,Digital Wallet GBP,""
+9,Restaurant,42.70,,Secondary Credit Card,""
+9,Account transfer,3100,0,Bank Debit Card,"To Digital Wallet GBP"
+10,Streaming service,13.45,,Secondary Credit Card,""
+10,Public transport,2.00,,Bank Credit Card,""
+10,Education,61.20,,Bank Debit Card,""
+11,Supermarket,31.10,,Bank Debit Card,""
+12,Taxi,16.30,,Digital Wallet GBP,""
+12,Games,6.85,,Secondary Credit Card,""
+12,Public transport,10.75,,Bank Credit Card,""
+13,Cafe,7.40,,Bank Debit Card,""
+14,Supermarket,49.25,,Secondary Credit Card,""
+15,Restaurant,37.90,,Secondary Credit Card,""
+16,Cafe,5.95,,Bank Debit Card,""
+17,Entertainment,21.40,,Secondary Credit Card,""
+18,Public transport,4.10,,Bank Credit Card,""
+18,Takeaway,26.75,,Digital Wallet GBP,""
+19,Supermarket,33.30,,Secondary Credit Card,""
+20,Restaurant,48.20,,Secondary Credit Card,""
+21,Streaming service,10.60,,Bank Debit Card,""
+21,Supermarket,37.90,,Secondary Credit Card,""
+22,Takeaway,20.75,,Digital Wallet GBP,""
+22,Taxi,14.95,,Digital Wallet GBP,""
+23,Supermarket,41.80,,Bank Debit Card,""
+23,Cafe,7.10,,Bank Debit Card,""
+26,Restaurant,39.80,,Secondary Credit Card,""
+28,Takeaway,22.40,,Digital Wallet GBP,""
+28,Entertainment,455.99,,Secondary Credit Card,""
+28,Salary,-6000.00,,Bank Debit Card,"Added manually to match how much the LLM spent"
+30,Restaurant,13.90,,Secondary Credit Card,""
+31,Accessories,200.00,,Bank Debit Card,""
+31,Clothing retailer,78.15,,Digital Wallet GBP,""

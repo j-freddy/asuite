@@ -1,0 +1,144 @@
+{
+    "Accessories": {
+        "Category": "Clothing / Accessories"
+    },
+    "Clothing retailer": {
+        "Category": "Clothing / Accessories"
+    },
+    "Cafe": {
+        "Category": "Dining"
+    },
+    "Restaurant": {
+        "Category": "Dining"
+    },
+    "Takeaway": {
+        "Category": "Dining"
+    },
+    "Vending machine": {
+        "Category": "Dining"
+    },
+    "Electronics": {
+        "Category": "Entertainment"
+    },
+    "Games": {
+        "Category": "Entertainment"
+    },
+    "Outing": {
+        "Category": "Entertainment"
+    },
+    "Streaming service": {
+        "Category": "Entertainment",
+        "Tags": ["Subscription", "Recurring"]
+    },
+    "Supermarket": {
+        "Category": "Groceries / Household"
+    },
+    "Household supplies": {
+        "Category": "Groceries / Household"
+    },
+    "Healthcare": {
+        "Category": "Healthcare"
+    },
+    "Pharmacy": {
+        "Category": "Healthcare"
+    },
+    "Insurance": {
+        "Category": "Healthcare",
+        "Tags": ["Recurring"]
+    },
+    "Council tax": {
+        "Category": "Housing",
+        "Tags": ["Direct Debit", "Recurring"]
+    },
+    "Rent": {
+        "Category": "Housing",
+        "Tags": ["Recurring"]
+    },
+    "Mortgage": {
+        "Category": "Housing",
+        "Tags": ["Direct Debit", "Recurring"]
+    },
+    "Housing repair": {
+        "Category": "Housing"
+    },
+    "Salary": {
+        "Category": "Income",
+        "Tags": ["Recurring"]
+    },
+    "Reimbursement": {
+        "Category": "Income"
+    },
+    "Reward": {
+        "Category": "Income"
+    },
+    "Interest": {
+        "Category": "Income"
+    },
+    "Family transfer": {
+        "Category": "Money transfer"
+    },
+    "Friends transfer": {
+        "Category": "Money transfer"
+    },
+    "Public transport": {
+        "Category": "Public Transport"
+    },
+    "Taxi": {
+        "Category": "Public Transport"
+    },
+    "Account transfer": {
+        "Category": "Savings"
+    },
+    "Investment": {
+        "Category": "Savings"
+    },
+    "Hotel": {
+        "Category": "Trips"
+    },
+    "Flight": {
+        "Category": "Trips"
+    },
+    "Energy bill": {
+        "Category": "Utilities",
+        "Tags": ["Direct Debit", "Recurring"]
+    },
+    "Water bill": {
+        "Category": "Utilities",
+        "Tags": ["Direct Debit", "Recurring"]
+    },
+    "Phone bill": {
+        "Category": "Utilities",
+        "Tags": ["Direct Debit", "Recurring"]
+    },
+    "Internet": {
+        "Category": "Utilities",
+        "Tags": ["Direct Debit", "Recurring"]
+    },
+    "Fuel": {
+        "Category": "Vehicle"
+    },
+    "Vehicle maintenance": {
+        "Category": "Vehicle"
+    },
+    "Parking": {
+        "Category": "Vehicle"
+    },
+    "Education": {
+        "Category": "Education"
+    },
+    "Books": {
+        "Category": "Education"
+    },
+    "Gift": {
+        "Category": "Gifts / Charity"
+    },
+    "Charity": {
+        "Category": "Gifts / Charity"
+    },
+    "Bank fees": {
+        "Category": "Fees"
+    },
+    "Late fees": {
+        "Category": "Fees"
+    }
+}

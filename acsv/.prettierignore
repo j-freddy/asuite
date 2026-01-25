@@ -1,0 +1,11 @@
+# Dependencies
+node_modules
+
+# Package manager files
+package.json
+pnpm-lock.yaml
+
+# Build output
+dist
+build
+out

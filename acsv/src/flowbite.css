@@ -1,0 +1,39 @@
+/* Copied from https://flowbite-svelte.com/docs/pages/introduction#configuration */
+
+@plugin 'flowbite/plugin';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --color-primary-50: color-mix(in srgb, var(--color-ichika) 50%, white);
+    --color-primary-100: color-mix(in srgb, var(--color-ichika) 60%, white);
+    --color-primary-200: color-mix(in srgb, var(--color-ichika) 70%, white);
+    --color-primary-300: color-mix(in srgb, var(--color-ichika) 80%, white);
+    --color-primary-400: color-mix(in srgb, var(--color-ichika) 90%, white);
+    --color-primary-500: var(--color-ichika);
+    --color-primary-600: color-mix(in srgb, var(--color-ichika) 95%, black);
+    --color-primary-700: color-mix(in srgb, var(--color-ichika) 90%, black);
+    --color-primary-800: color-mix(in srgb, var(--color-ichika) 85%, black);
+    --color-primary-900: color-mix(in srgb, var(--color-ichika) 80%, black);
+
+    --color-secondary-50: color-mix(in srgb, var(--color-honami) 50%, white);
+    --color-secondary-100: color-mix(in srgb, var(--color-honami) 60%, white);
+    --color-secondary-200: color-mix(in srgb, var(--color-honami) 70%, white);
+    --color-secondary-300: color-mix(in srgb, var(--color-honami) 80%, white);
+    --color-secondary-400: color-mix(in srgb, var(--color-honami) 90%, white);
+    --color-secondary-500: var(--color-honami);
+    --color-secondary-600: color-mix(in srgb, var(--color-honami) 95%, black);
+    --color-secondary-700: color-mix(in srgb, var(--color-honami) 90%, black);
+    --color-secondary-800: color-mix(in srgb, var(--color-honami) 85%, black);
+    --color-secondary-900: color-mix(in srgb, var(--color-honami) 80%, black);
+}
+
+@source "../node_modules/flowbite-svelte/dist";
+@source "../node_modules/flowbite-svelte-icons/dist";
+
+@layer base {
+    /* disable chrome cancel button */
+    input[type="search"]::-webkit-search-cancel-button {
+        display: none;
+    }
+}

@@ -1,0 +1,91 @@
+@import "tailwindcss";
+@import "./flowbite.css";
+
+:root {
+    --color-very-light-grey: #f9fafc;
+    --color-light-grey: #e9ecef;
+    --color-grey: #d9d9d9;
+    --color-dark-grey: #343a40;
+    --color-ichika: #0e87f1;
+    --color-saki: #ffe699;
+    --color-honami: #f9889a;
+    --color-shiho: #a5ba2c;
+}
+
+html,
+body {
+    font-family:
+        "General Sans",
+        system-ui,
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        Oxygen,
+        Ubuntu,
+        Cantarell,
+        "Open Sans",
+        "Helvetica Neue",
+        sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    margin: 0;
+    padding: 0;
+    overscroll-behavior: none;
+}
+
+button:hover {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+.spreadsheet-table {
+    table-layout: fixed;
+    width: auto;
+}
+
+.spreadsheet-table th,
+.spreadsheet-table td {
+    border: 1px solid var(--color-grey);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.spreadsheet-table td *,
+.spreadsheet-table th * {
+    margin: 0;
+    padding: 8px;
+    width: 100%;
+}
+
+.spreadsheet-table input {
+    /* This is required to keep cell size consistent */
+    border: 1.5px solid transparent;
+}
+
+.spreadsheet-table input:focus,
+.spreadsheet-table input:focus-visible {
+    border: 1.5px solid var(--color-ichika);
+}
+
+.spreadsheet-table .cell-not-editable {
+    background-color: var(--color-light-grey);
+}
+
+.delete-row-button {
+    /* This is required to keep button size consistent */
+    border: 1.5px solid transparent;
+    border-radius: 0;
+}
+
+.delete-row-button:focus,
+.delete-row-button:focus-visible {
+    border: 1.5px solid var(--color-ichika);
+    /* Remove browser default focus decoration */
+    outline: none !important;
+    box-shadow: none !important;
+}
