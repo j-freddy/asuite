@@ -54,6 +54,9 @@ If everything has been set up correctly, you can now run the command below.
 (Note: the first time will take longer to build.)
 
 ```sh
+# Build the app icon
+pnpm tauri icon
+
 # Hot reload: any changes you make to the code will be reflected immediately in 
 # the app
 pnpm tauri dev
