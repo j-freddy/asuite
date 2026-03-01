@@ -227,6 +227,15 @@
 </script>
 
 <Section {className}>
+    <ButtonGroup class="mb-4">
+        <Button color="light" onclick={addTransactionAndFocus}>
+            Add Transaction
+        </Button>
+        <Button color="light" onclick={() => addTransactionsAndFocus(10)}>
+            Add 10 Transactions
+        </Button>
+    </ButtonGroup>
+
     <Table
         class="spreadsheet-table transactions-table"
         onfocusin={(e) => updateFocusedCellState(e, tableId)}
