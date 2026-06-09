@@ -2,13 +2,13 @@
     import { getCellClass, TableId } from "$lib/interfaces/focusedCell";
     import type { TableConfig } from "$lib/interfaces/tableConfig";
     import { accountingData } from "$lib/stores/acsv.svelte";
+    import { computeReconciliations } from "$lib/utils/accountingComputations";
+    import { AUTOCOMPLETE_CURRENCIES } from "$lib/utils/const";
     import {
         focusCell,
         onCellKeyDown,
         updateFocusedCellState,
     } from "$lib/utils/DOMUtils";
-    import { computeReconciliations } from "$lib/utils/accountingComputations";
-    import { AUTOCOMPLETE_CURRENCIES } from "$lib/utils/const";
     import { createAccountRecord } from "$lib/utils/factories";
     import {
         Button,
@@ -20,8 +20,10 @@
         TableHeadCell,
     } from "flowbite-svelte";
     import { tick } from "svelte";
+    import type { AccountingData } from "../../interfaces/accountingData";
     import type { AccountRecord } from "../../interfaces/accountRecord";
     import Section from "../atoms/Section.svelte";
+    import ExchangeRateRecords from "./ExchangeRateRecords.svelte";
 
     interface Props {
         className?: string;
@@ -41,11 +43,18 @@
         computeReconciliations(accountingData.value),
     );
 
-    const addAccount = () => {
+    const setAccountingData = (data: AccountingData) => {
         accountingData.value = {
+            ...data,
+            exchangeRates: data.exchangeRates,
+        };
+    };
+
+    const addAccount = () => {
+        setAccountingData({
             ...accountingData.value,
             accounts: [...accountingData.value.accounts, createAccountRecord()],
-        };
+        });
     };
 
     const addAccountAndFocus = async () => {
@@ -59,12 +68,12 @@
     };
 
     const removeAccount = (i: number) => {
-        accountingData.value = {
+        setAccountingData({
             ...accountingData.value,
             accounts: accountingData.value.accounts.filter(
                 (_, idx) => idx !== i,
             ),
-        };
+        });
     };
 
     const updateAccountField = (
@@ -89,7 +98,7 @@
             throw new Error(`Unknown field: ${field}`);
         });
 
-        accountingData.value = { ...accountingData.value, accounts };
+        setAccountingData({ ...accountingData.value, accounts });
     };
 
     // Define column configurations for all columns
@@ -169,7 +178,7 @@
         Add Account
     </Button>
     <Table
-        class="spreadsheet-table accounts-table"
+        class="spreadsheet-table accounts-table mb-4"
         onfocusin={(e) => updateFocusedCellState(e, tableId)}
     >
         <colgroup>
@@ -250,6 +259,8 @@
             {/each}
         </TableBody>
     </Table>
+
+    <ExchangeRateRecords />
 
     <!-- Datalists for autocomplete -->
     <datalist id="list-currencies">
