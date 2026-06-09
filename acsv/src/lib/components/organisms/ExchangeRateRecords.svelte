@@ -1,12 +1,11 @@
 <script lang="ts">
-    import type { AccountingData } from "$lib/interfaces/accountingData";
     import type { ExchangeRateRecord } from "$lib/interfaces/exchangeRateRecord";
     import { getCellClass, TableId } from "$lib/interfaces/focusedCell";
     import type { TableConfig } from "$lib/interfaces/tableConfig";
     import { accountingData } from "$lib/stores/acsv.svelte";
     import { DEFAULT_CURRENCY } from "$lib/utils/const";
     import { updateFocusedCellState } from "$lib/utils/DOMUtils";
-    import { buildExchangeRateRecordsFromAccounts } from "$lib/utils/exchangeRateRecords";
+    import { deriveExchangeRateTableData } from "$lib/utils/exchangeRateDerivations";
     import {
         Table,
         TableBody,
@@ -25,36 +24,31 @@
     const exchangeRateTableId = TableId.ExchangeRates;
     const exchangeRateTableCellClass = getCellClass[exchangeRateTableId];
 
-    const exchangeRateRecords = $derived(
-        buildExchangeRateRecordsFromAccounts(
+    const exchangeRateTableData = $derived(
+        deriveExchangeRateTableData(
             accountingData.value.accounts,
-            accountingData.value.exchangeRates ?? [],
+            accountingData.value.exchangeRates,
         ),
     );
 
-    const setAccountingData = (data: AccountingData) => {
+    const updateExchangeRateField = (quoteCurrency: string, value: string) => {
+        const exchangeRates = exchangeRateTableData.quoteCurrencies.map(
+            (currency) => ({
+                baseCurrency: DEFAULT_CURRENCY,
+                quoteCurrency: currency,
+                exchangeRate:
+                    currency === quoteCurrency
+                        ? value
+                        : (exchangeRateTableData.exchangeRateByQuoteCurrency.get(
+                              currency,
+                          )?.exchangeRate ?? ""),
+            }),
+        );
+
         accountingData.value = {
-            ...data,
-            exchangeRates: buildExchangeRateRecordsFromAccounts(
-                data.accounts,
-                data.exchangeRates,
-            ),
+            ...accountingData.value,
+            exchangeRates,
         };
-    };
-
-    const updateExchangeRateField = (index: number, value: string) => {
-        const exchangeRates = exchangeRateRecords.map((exchangeRate, j) => {
-            if (j !== index) {
-                return exchangeRate;
-            }
-
-            return {
-                ...exchangeRate,
-                exchangeRate: value,
-            };
-        });
-
-        setAccountingData({ ...accountingData.value, exchangeRates });
     };
 
     const exchangeRateColumns: TableConfig<ExchangeRateRecord> = [
@@ -95,7 +89,15 @@
         {/each}
     </TableHead>
     <TableBody>
-        {#each exchangeRateRecords as exchangeRateRecord, row}
+        {#each exchangeRateTableData.quoteCurrencies as quoteCurrency, row}
+            {@const exchangeRateRecord =
+                exchangeRateTableData.exchangeRateByQuoteCurrency.get(
+                    quoteCurrency,
+                ) ?? {
+                    baseCurrency: DEFAULT_CURRENCY,
+                    quoteCurrency,
+                    exchangeRate: "",
+                }}
             <TableBodyRow>
                 {#each exchangeRateColumns as column}
                     {#if column.editable}
@@ -111,7 +113,7 @@
                                 value={exchangeRateRecord[column.field]}
                                 oninput={(e) =>
                                     updateExchangeRateField(
-                                        row,
+                                        quoteCurrency,
                                         (e.target as HTMLInputElement).value,
                                     )}
                                 spellcheck="false"
@@ -125,9 +127,7 @@
                             class={"cell-not-editable " + column.cellClass}
                         >
                             <p>
-                                1 {exchangeRateRecord.baseCurrency} = ? {column.renderBody(
-                                    exchangeRateRecord,
-                                )}
+                                {column.renderBody(exchangeRateRecord)}
                             </p>
                         </TableBodyCell>
                     {/if}
