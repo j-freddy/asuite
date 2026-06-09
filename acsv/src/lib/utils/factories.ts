@@ -23,5 +23,6 @@ export const defaultAccountingData = (): AccountingData => ({
     year: new Date().getFullYear().toString(),
     month: (new Date().getMonth() + 1).toString(),
     accounts: [createAccountRecord()],
+    exchangeRates: [],
     transactions: Array.from({ length: 2 }, createTransactionRecord)
 });
