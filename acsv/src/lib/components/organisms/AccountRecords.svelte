@@ -3,12 +3,16 @@
     import type { TableConfig } from "$lib/interfaces/tableConfig";
     import { accountingData } from "$lib/stores/acsv.svelte";
     import { computeReconciliations } from "$lib/utils/accountingComputations";
-    import { AUTOCOMPLETE_CURRENCIES } from "$lib/utils/const";
+    import {
+        AUTOCOMPLETE_CURRENCIES,
+        DEFAULT_CURRENCY,
+    } from "$lib/utils/const";
     import {
         focusCell,
         onCellKeyDown,
         updateFocusedCellState,
     } from "$lib/utils/DOMUtils";
+    import { buildExchangeRateRecordsFromAccounts } from "$lib/utils/exchangeRateRecords";
     import { createAccountRecord } from "$lib/utils/factories";
     import {
         Button,
@@ -37,6 +41,12 @@
     // Use $derived to reactively get the accounts
     const accountRecords = $derived(accountingData.value.accounts);
 
+    const hasExchangeRateRecords = $derived(
+        accountingData.value.accounts.some(
+            (account) => account.currency !== DEFAULT_CURRENCY,
+        ),
+    );
+
     // Use $derived to reactively compute reconciliations when
     // accountingData.value changes
     const reconciliations = $derived(
@@ -46,7 +56,10 @@
     const setAccountingData = (data: AccountingData) => {
         accountingData.value = {
             ...data,
-            exchangeRates: data.exchangeRates,
+            exchangeRates: buildExchangeRateRecordsFromAccounts(
+                data.accounts,
+                data.exchangeRates,
+            ),
         };
     };
 
@@ -260,7 +273,9 @@
         </TableBody>
     </Table>
 
-    <ExchangeRateRecords />
+    {#if hasExchangeRateRecords}
+        <ExchangeRateRecords />
+    {/if}
 
     <!-- Datalists for autocomplete -->
     <datalist id="list-currencies">

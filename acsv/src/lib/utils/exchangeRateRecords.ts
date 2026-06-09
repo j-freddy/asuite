@@ -6,6 +6,8 @@ export const buildExchangeRateRecordsFromAccounts = (
     accounts: AccountRecord[],
     exchangeRates: ExchangeRateRecord[] = [],
 ): ExchangeRateRecord[] => {
+    console.log("Calling buildExchangeRateRecordsFromAccounts")
+
     const quoteCurrencies = Array.from(
         new Set(
             accounts

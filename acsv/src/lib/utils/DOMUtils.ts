@@ -57,12 +57,7 @@ export function updateFocusedCellState(event: FocusEvent, tableId: TableId): voi
 
     const target = event.target as HTMLElement;
 
-    console.log(target.classList)
-
     if (target.classList.contains(getCellClass[tableId])) {
-        console.log(target.dataset.row);
-        console.log(target.dataset.col);
-
         const row = parseInt(target.dataset.row || "NaN");
         const col = parseInt(target.dataset.col || "NaN");
 

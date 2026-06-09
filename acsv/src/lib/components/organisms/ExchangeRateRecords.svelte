@@ -26,19 +26,9 @@
     const exchangeRateTableCellClass = getCellClass[exchangeRateTableId];
 
     const exchangeRateRecords = $derived(
-        accountingData.value.exchangeRates ?? [],
-    );
-
-    const quoteCurrencies = $derived(
-        Array.from(
-            new Set(
-                accountingData.value.accounts
-                    .map((account) => account.currency)
-                    .filter(
-                        (currency): currency is string =>
-                            Boolean(currency) && currency !== DEFAULT_CURRENCY,
-                    ),
-            ),
+        buildExchangeRateRecordsFromAccounts(
+            accountingData.value.accounts,
+            accountingData.value.exchangeRates ?? [],
         ),
     );
 
@@ -105,8 +95,7 @@
         {/each}
     </TableHead>
     <TableBody>
-        {#each quoteCurrencies as currency, row}
-            {@const exchangeRateRecord = exchangeRateRecords[row]}
+        {#each exchangeRateRecords as exchangeRateRecord, row}
             <TableBodyRow>
                 {#each exchangeRateColumns as column}
                     {#if column.editable}
