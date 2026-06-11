@@ -235,7 +235,25 @@ class MonthView(Page):
     @st.fragment
     def _render_transactions(self, data: AccountingData) -> None:
         st.subheader("Transactions")
-        st.dataframe(data.transactions, use_container_width=True)
+
+        # Re-order columns
+        columns = [
+            "day",
+            "description",
+            "spend",
+            "spend_corrected",
+            "currency",
+            "spend_corrected_gbp",
+            "account",
+            "additional_notes",
+            "category",
+            "tags",
+        ]
+
+        st.dataframe(
+            data.transactions[columns],
+            use_container_width=True,
+        )
 
     @st.fragment
     def render_page(self) -> None:

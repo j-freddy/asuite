@@ -15,15 +15,14 @@ def _get_df_transactions_with_amount(
     df_transactions: pd.DataFrame,
 ) -> pd.DataFrame:
     """
-    Add an "amount" column to the transactions DataFrame, using
-    "spend_corrected" if available, otherwise "spend".
+    Add an "amount" column to the transactions DataFrame using
+    "spend_corrected_gbp".
     """
 
     df_transactions = df_transactions.copy()
 
-    df_transactions["amount"] = df_transactions["spend_corrected"].fillna(
-        df_transactions["spend"]
-    )
+    # TODO We do not need "amount" anymore, just use "spend_corrected_gbp"
+    df_transactions["amount"] = df_transactions["spend_corrected_gbp"]
 
     return df_transactions
 

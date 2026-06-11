@@ -29,17 +29,13 @@ def parse_acsv_from_file(
         contents = f.read()
 
     accounting_data = _parse_acsv(contents)
+    accounting_data.normalise_currency_amounts()
 
     if extend_transactions:
         transactions_with_metadata = _add_metadata_to_transactions(
             accounting_data.transactions
         )
-        accounting_data = AccountingData(
-            year=accounting_data.year,
-            month=accounting_data.month,
-            accounts=accounting_data.accounts,
-            transactions=transactions_with_metadata,
-        )
+        accounting_data.transactions = transactions_with_metadata
 
     return accounting_data
 
@@ -64,6 +60,7 @@ def _parse_acsv(contents: str) -> AccountingData:
     year: str | None = None
     month: str | None = None
     df_accounts: pd.DataFrame | None = None
+    df_exchange_rates: pd.DataFrame | None = None
     df_transactions: pd.DataFrame | None = None
 
     for section in sections:
@@ -99,6 +96,11 @@ def _parse_acsv(contents: str) -> AccountingData:
         elif section_id == "Accounts" and section_content:
             # Parse Accounts CSV section
             df_accounts = pd.read_csv(StringIO(section_content), dtype=str)
+        elif section_id == "Exchange Rates" and section_content:
+            # Parse Exchange Rates CSV section
+            df_exchange_rates = pd.read_csv(
+                StringIO(section_content), dtype=str
+            )
 
         elif section_id == "Transactions" and section_content:
             # Parse Transactions CSV section
@@ -109,6 +111,7 @@ def _parse_acsv(contents: str) -> AccountingData:
         year=year,
         month=month,
         accounts=df_accounts,
+        exchange_rates=df_exchange_rates,
         transactions=df_transactions,
     )
 
