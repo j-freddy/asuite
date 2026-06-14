@@ -3,6 +3,9 @@ from io import StringIO
 import pandas as pd
 
 from aanalyser.const import TRANSACTION_METADATA_MAPPING
+from aanalyser.currency_conversion import (
+    add_base_currency_to_accounting_data,
+)
 from aanalyser.models.accounting_data import AccountingData
 
 
@@ -29,7 +32,7 @@ def parse_acsv_from_file(
         contents = f.read()
 
     accounting_data = _parse_acsv(contents)
-    accounting_data.normalise_currency_amounts()
+    add_base_currency_to_accounting_data(accounting_data)
 
     if extend_transactions:
         transactions_with_metadata = _add_metadata_to_transactions(

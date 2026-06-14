@@ -1,6 +1,5 @@
 """
 TODO AI Generated functions to review:
-- _build_exchange_rate_lookup
 - _normalize_accounts_to_base_currency
 - _normalize_transactions_to_base_currency
 """
@@ -10,7 +9,6 @@ from typing import Callable, TypeVar
 import pandas as pd
 from pydantic import BaseModel, Field, field_validator
 
-from aanalyser.const import BASE_CURRENCY
 from aanalyser.factories import (
     empty_accounts_df,
     empty_exchange_rates_df,
@@ -113,131 +111,6 @@ def _process_transactions_dataframe(df: pd.DataFrame | None) -> pd.DataFrame:
     return df
 
 
-def _build_exchange_rate_lookup(
-    exchange_rates: pd.DataFrame,
-) -> dict[tuple[str, str], float]:
-    lookup: dict[tuple[str, str], float] = {}
-
-    for row in exchange_rates.itertuples(index=False):
-        base_currency = getattr(row, "base_currency", None)
-        quote_currency = getattr(row, "quote_currency", None)
-        exchange_rate = getattr(row, "exchange_rate", None)
-
-        if (
-            base_currency is None
-            or quote_currency is None
-            or exchange_rate is None
-        ):
-            continue
-
-        lookup[(base_currency, quote_currency)] = float(exchange_rate)
-
-    return lookup
-
-
-def _convert_amount_to_base_currency(
-    amount: float | None,
-    currency: str | None,
-    exchange_rate_lookup: dict[tuple[str, str], float],
-) -> float | None:
-    if amount is None or currency is None or currency == BASE_CURRENCY:
-        return amount
-
-    direct_rate = exchange_rate_lookup.get((BASE_CURRENCY, currency))
-    if direct_rate is not None:
-        return amount / direct_rate
-
-    inverse_rate = exchange_rate_lookup.get((currency, BASE_CURRENCY))
-    if inverse_rate is not None:
-        return amount * inverse_rate
-
-    raise ValueError(
-        "Missing exchange rate for currency "
-        f"{currency!r}; expected a rate to or from {BASE_CURRENCY!r}."
-    )
-
-
-def _normalize_accounts_to_base_currency(
-    accounts: pd.DataFrame,
-    exchange_rate_lookup: dict[tuple[str, str], float],
-) -> pd.DataFrame:
-    if accounts.empty:
-        return accounts
-
-    df = accounts.copy()
-
-    for amount_column in ["amount_before", "amount_after"]:
-        if amount_column in df.columns:
-            df[amount_column] = df.apply(
-                lambda row: _convert_amount_to_base_currency(
-                    row[amount_column],
-                    row.get("currency"),
-                    exchange_rate_lookup,
-                ),
-                axis=1,
-            )
-
-    return df
-
-
-def _normalize_transactions_to_base_currency(
-    transactions: pd.DataFrame,
-    accounts: pd.DataFrame,
-    exchange_rate_lookup: dict[tuple[str, str], float],
-) -> pd.DataFrame:
-    if transactions.empty:
-        return transactions
-
-    account_currency_lookup = {}
-    if (
-        not accounts.empty
-        and "account" in accounts.columns
-        and "currency" in accounts.columns
-    ):
-        account_currency_lookup = accounts.set_index("account")[
-            "currency"
-        ].to_dict()
-
-    df = transactions.copy()
-
-    if "currency" not in df.columns:
-        df["currency"] = None
-
-    def resolve_currency(row: pd.Series) -> str | None:
-        row_currency = row.get("currency")
-        if row_currency is not None:
-            return row_currency
-
-        account = row.get("account")
-        return account_currency_lookup.get(account, BASE_CURRENCY)
-
-    df["currency"] = df.apply(resolve_currency, axis=1)
-
-    def resolve_corrected_amount(row: pd.Series) -> float | None:
-        spend_corrected = row.get("spend_corrected")
-
-        if not pd.isna(spend_corrected):
-            return spend_corrected
-
-        return row.get("spend")
-
-    df["spend_corrected_gbp"] = df.apply(
-        lambda row: _convert_amount_to_base_currency(
-            resolve_corrected_amount(row),
-            row["currency"],
-            exchange_rate_lookup,
-        ),
-        axis=1,
-    )
-
-    if df["spend_corrected_gbp"].isna().any():
-        raise ValueError(
-            "Failed to derive spend_corrected_gbp for one or more transactions."
-        )
-
-    return df
-
-
 class AccountingData(BaseModel):
     """
     Accounting data model.
@@ -305,17 +178,3 @@ class AccountingData(BaseModel):
     @classmethod
     def process_transactions(cls, v: pd.DataFrame) -> pd.DataFrame:
         return _process_transactions_dataframe(v)
-
-    def normalise_currency_amounts(self) -> None:
-        exchange_rate_lookup = _build_exchange_rate_lookup(self.exchange_rates)
-
-        self.accounts = _normalize_accounts_to_base_currency(
-            self.accounts,
-            exchange_rate_lookup,
-        )
-
-        self.transactions = _normalize_transactions_to_base_currency(
-            self.transactions,
-            self.accounts,
-            exchange_rate_lookup,
-        )
