@@ -1,9 +1,3 @@
-"""
-TODO AI Generated functions to review:
-- _normalize_accounts_to_base_currency
-- _normalize_transactions_to_base_currency
-"""
-
 from typing import Callable, TypeVar
 
 import pandas as pd
