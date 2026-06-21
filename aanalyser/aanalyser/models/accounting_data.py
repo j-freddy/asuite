@@ -3,7 +3,11 @@ from typing import Callable, TypeVar
 import pandas as pd
 from pydantic import BaseModel, Field, field_validator
 
-from aanalyser.factories import empty_accounts_df, empty_transactions_df
+from aanalyser.factories import (
+    empty_accounts_df,
+    empty_exchange_rates_df,
+    empty_transactions_df,
+)
 
 T = TypeVar("T")
 
@@ -40,6 +44,30 @@ def _process_accounts_dataframe(df: pd.DataFrame | None) -> pd.DataFrame:
     return df
 
 
+def _process_exchange_rates_dataframe(df: pd.DataFrame | None) -> pd.DataFrame:
+    if df is None or df.empty:
+        # Create empty DataFrame with expected columns
+        df = empty_exchange_rates_df()
+
+    df = df.copy()
+
+    # Replace empty strings with None
+    df = df.replace("", None)
+
+    # Convert string columns
+    for col in ["base_currency", "quote_currency"]:
+        if col in df.columns:
+            df[col] = df[col].apply(lambda x: _parse_optional_string(x, str))
+
+    # Convert float columns
+    if "exchange_rate" in df.columns:
+        df["exchange_rate"] = df["exchange_rate"].apply(
+            lambda x: _parse_optional_string(x, float)
+        )
+
+    return df
+
+
 def _process_transactions_dataframe(df: pd.DataFrame | None) -> pd.DataFrame:
     if df is None or df.empty:
         # Create empty DataFrame with expected columns
@@ -62,7 +90,7 @@ def _process_transactions_dataframe(df: pd.DataFrame | None) -> pd.DataFrame:
         df["day"] = df["day"].apply(parse_and_validate_day)
 
     # Convert string columns
-    for col in ["description", "account", "additional_notes"]:
+    for col in ["description", "account", "additional_notes", "currency"]:
         if col in df.columns:
             df[col] = df[col].apply(
                 # Cannot apply str directly, so use lambda s: s
@@ -70,7 +98,7 @@ def _process_transactions_dataframe(df: pd.DataFrame | None) -> pd.DataFrame:
             )
 
     # Convert float columns
-    for col in ["spend", "spend_corrected"]:
+    for col in ["spend", "spend_corrected", "spend_corrected_gbp"]:
         if col in df.columns:
             df[col] = df[col].apply(lambda x: _parse_optional_string(x, float))
 
@@ -91,6 +119,11 @@ class AccountingData(BaseModel):
         - accounts["amount_before"]: Amount before transactions (float | None).
         - accounts["amount_after"]: Amount after transactions (float | None).
 
+    - exchange_rates: DataFrame of exchange rates.
+        - exchange_rates["base_currency"]: Currency the rate is quoted from.
+        - exchange_rates["quote_currency"]: Currency the rate is quoted to.
+        - exchange_rates["exchange_rate"]: Exchange rate between currencies.
+
     - transactions: DataFrame of transactions data.
         - transactions["day"]: Day of the month (int | None).
         - transactions["description"]: Transaction description (str | None).
@@ -109,6 +142,7 @@ class AccountingData(BaseModel):
     year: int = Field(ge=0)
     month: int = Field(ge=1, le=12)
     accounts: pd.DataFrame
+    exchange_rates: pd.DataFrame
     transactions: pd.DataFrame
 
     class Config:
@@ -128,6 +162,11 @@ class AccountingData(BaseModel):
     @classmethod
     def process_accounts(cls, v: pd.DataFrame) -> pd.DataFrame:
         return _process_accounts_dataframe(v)
+
+    @field_validator("exchange_rates", mode="before")
+    @classmethod
+    def process_exchange_rates(cls, v: pd.DataFrame) -> pd.DataFrame:
+        return _process_exchange_rates_dataframe(v)
 
     @field_validator("transactions", mode="before")
     @classmethod

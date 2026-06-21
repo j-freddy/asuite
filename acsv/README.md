@@ -50,6 +50,12 @@ cd acsv
 pnpm i
 ```
 
+3. Build app icon artefacts.
+
+```sh
+pnpm tauri icon
+```
+
 If everything has been set up correctly, you can now run the command below.
 (Note: the first time will take longer to build.)
 

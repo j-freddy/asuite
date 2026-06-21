@@ -11,8 +11,9 @@ with open(_TRANSACTION_METADATA_MAPPING_PATH) as f:
         from_json(f.read(), allow_partial=True)
     )
 
-SPEND_GUIDELINE_PER_DAY = 40
+BASE_CURRENCY = "GBP"
 CURRENCY_SYMBOL = "£"
+SPEND_GUIDELINE_PER_DAY = 40
 
 if __name__ == "__main__":
     # Debugging

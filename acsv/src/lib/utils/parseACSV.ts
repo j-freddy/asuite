@@ -1,6 +1,8 @@
 import type { AccountingData, MaybeAccountingData } from "../interfaces/accountingData";
 import type { AccountRecord } from "$lib/interfaces/accountRecord";
+import type { ExchangeRateRecord } from "$lib/interfaces/exchangeRateRecord";
 import type { TransactionRecord } from "$lib/interfaces/transactionRecord";
+import { buildExchangeRateRecordsFromAccounts } from "$lib/utils/exchangeRateRecords";
 
 // Glorified version of line.split(",") that handles cases where commas are
 // inside quotes
@@ -57,6 +59,7 @@ function serialiseAlwaysQuotedCSVField(value: string): string {
 export function parseACSVToAccountingData(contents: string): AccountingData {
     const maybeAccountingData: MaybeAccountingData = {
         accounts: [],
+        exchangeRates: [],
         transactions: [],
     };
 
@@ -71,7 +74,11 @@ export function parseACSVToAccountingData(contents: string): AccountingData {
         if (trimmedLine.startsWith("#")) {
             section = trimmedLine.slice(2);
 
-            if (section === "Accounts" || section === "Transactions") {
+            if (
+                section === "Accounts" ||
+                section === "Exchange Rates" ||
+                section === "Transactions"
+            ) {
                 // Skip CSV header line
                 lineNumber++;
             }
@@ -113,6 +120,20 @@ export function parseACSVToAccountingData(contents: string): AccountingData {
                 continue;
             }
 
+            case "Exchange Rates": {
+                const columns = parseCSVLine(trimmedLine);
+
+                const exchangeRateRecord: ExchangeRateRecord = {
+                    baseCurrency: columns[0],
+                    quoteCurrency: columns[1],
+                    exchangeRate: columns[2],
+                };
+
+                maybeAccountingData.exchangeRates?.push(exchangeRateRecord);
+
+                continue;
+            }
+
             case "Transactions": {
                 const columns = parseCSVLine(trimmedLine);
 
@@ -140,7 +161,20 @@ export function parseACSVToAccountingData(contents: string): AccountingData {
         }
     }
 
-    return maybeAccountingData as AccountingData;
+    const accountingData: AccountingData = {
+        // Asserted above that year is present
+        year: maybeAccountingData.year!,
+        // Asserted above that month is present
+        month: maybeAccountingData.month!,
+        accounts: maybeAccountingData.accounts,
+        exchangeRates: buildExchangeRateRecordsFromAccounts(
+            maybeAccountingData.accounts,
+            maybeAccountingData.exchangeRates,
+        ),
+        transactions: maybeAccountingData.transactions,
+    };
+
+    return accountingData;
 }
 
 export function parseAccountingDataToACSV(accountingData: AccountingData): string {
@@ -162,6 +196,23 @@ export function parseAccountingDataToACSV(accountingData: AccountingData): strin
                 serialiseCSVField(account.currency),
                 serialiseCSVField(account.amountBefore),
                 serialiseCSVField(account.amountAfter),
+            ].join(",")
+        );
+    }
+
+    // Exchange Rates
+    lines.push("# Exchange Rates");
+    lines.push("base_currency,quote_currency,exchange_rate");
+
+    for (const exchangeRate of buildExchangeRateRecordsFromAccounts(
+        accountingData.accounts,
+        accountingData.exchangeRates,
+    )) {
+        lines.push(
+            [
+                serialiseCSVField(exchangeRate.baseCurrency),
+                serialiseCSVField(exchangeRate.quoteCurrency),
+                serialiseCSVField(exchangeRate.exchangeRate),
             ].join(",")
         );
     }
