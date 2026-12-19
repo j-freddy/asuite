@@ -1,11 +1,9 @@
-import os
 from pathlib import Path
 
 import altair as alt
 import streamlit as st
-from dotenv import load_dotenv
 
-from aanalyser.const import CURRENCY_SYMBOL
+from aanalyser.const import CURRENCY_SYMBOL, DATA_DIR
 from aanalyser.data_transform import (
     get_df_daily_spend,
     get_df_income_spend_savings,
@@ -13,8 +11,6 @@ from aanalyser.data_transform import (
 )
 from aanalyser.parser import AccountingData, parse_acsv_from_file
 from page import Page
-
-load_dotenv(".env.local")
 
 
 class MonthView(Page):
@@ -308,15 +304,5 @@ class MonthView(Page):
 
 
 if __name__ == "__main__":
-    data_dir_str = os.getenv("DATA_DIR")
-
-    if not data_dir_str:
-        raise ValueError(
-            "DATA_DIR environment variable is not set. "
-            "Create a .env.local file based on .env.example"
-        )
-
-    data_dir = Path(data_dir_str)
-
-    page = MonthView(data_dir)
+    page = MonthView(DATA_DIR)
     page.render()

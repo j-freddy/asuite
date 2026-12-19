@@ -7,7 +7,11 @@ import calendar
 
 import pandas as pd
 
-from aanalyser.const import SPEND_GUIDELINE_PER_DAY
+from aanalyser.const import (
+    HOUSING_PAYMENT_AMOUNT,
+    HOUSING_PAYMENT_DAY,
+    SPEND_GUIDELINE_PER_DAY,
+)
 from aanalyser.parser import AccountingData
 
 
@@ -69,6 +73,19 @@ def get_df_income_spend_savings(data: AccountingData) -> pd.DataFrame:
     )
 
 
+def _get_spend_guideline(day: pd.Series) -> pd.Series:
+    """
+    Compute the spend guideline chart for each day of the month.
+    """
+
+    spend_guideline = day * SPEND_GUIDELINE_PER_DAY
+
+    # Mortgage/rent payment on fixed day of the month
+    spend_guideline[day >= HOUSING_PAYMENT_DAY] += HOUSING_PAYMENT_AMOUNT
+
+    return spend_guideline
+
+
 def get_df_daily_spend(data: AccountingData) -> pd.DataFrame:
     """
     Generate a DataFrame where each row represents a day of the month.
@@ -124,8 +141,8 @@ def get_df_daily_spend(data: AccountingData) -> pd.DataFrame:
     df_daily_spend["cumulative_spend"] = df_daily_spend["spend"].cumsum()
 
     # Add spending guideline column
-    df_daily_spend["spend_guideline"] = (
-        df_daily_spend["day"] * SPEND_GUIDELINE_PER_DAY
+    df_daily_spend["spend_guideline"] = _get_spend_guideline(
+        df_daily_spend["day"]
     )
 
     return df_daily_spend
