@@ -48,7 +48,8 @@ source .venv/bin/activate
 uv sync --no-dev
 ```
 
-5. Create a copy of `.env.example` and rename it `.env.local`.
+5. Create a copy of `.env.example` and rename it `.env.local`. Edit to your
+   needs.
 
 If everything has been set up correctly, you can now run the command below.
 
